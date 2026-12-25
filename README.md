@@ -15,6 +15,8 @@ Meant to become alerts after baselining.
 | --- | --- | --- | --- |
 | ClearFake C2 domains | T1071.001 | [KQL](detections/clearfake-c2.kql) · [SPL](detections/clearfake-c2.spl) | untested |
 | Browser starts an interpreter with a download or obfuscation command | T1204.004, T1059.001 | [KQL](detections/clickfix-browser-interpreter.kql) · [SPL](detections/clickfix-browser-interpreter.spl) | untested |
+| NemesIIS: IIS worker starts a shell or discovery tool (CVE-2026-142748) | T1190, T1059.001, T1059.003 | [KQL](detections/nemesiis-w3wp-child.kql) · [SPL](detections/nemesiis-w3wp-child.spl) | untested |
+| NemesIIS: connections to reported worm and miner infrastructure | T1071.001 | [KQL](detections/nemesiis-worm-infrastructure.kql) · [SPL](detections/nemesiis-worm-infrastructure.spl) | untested |
 <!-- /detections -->
 
 ## Hunting
@@ -26,6 +28,8 @@ Noisier queries that need a person to read the results.
 | --- | --- | --- | --- |
 | Browser connects to BSC testnet RPC nodes (EtherHiding) | T1102 | [KQL](hunting/clearfake-bsc-testnet-rpc.kql) · [SPL](hunting/clearfake-bsc-testnet-rpc.spl) | untested |
 | Rare destinations with only one or two URIs (first pass) | T1071.001 | [KQL](hunting/cobalt-strike-single-uri.kql) · [SPL](hunting/cobalt-strike-single-uri.spl) | untested |
+| NemesIIS: VB compiler run followed by another child of the IIS worker | T1190 | [KQL](hunting/nemesiis-compile-then-child.kql) · [SPL](hunting/nemesiis-compile-then-child.spl) | untested |
+| NemesIIS: request URIs with Unicode quotes or line separators | T1190 | [KQL](hunting/nemesiis-request-markers.kql) · [SPL](hunting/nemesiis-request-markers.spl) | untested |
 | POST requests to the WordPress batch API (CVE-2026-63030) | T1190 | [KQL](hunting/wp2shell-batch-post.kql) · [SPL](hunting/wp2shell-batch-post.spl) | untested |
 <!-- /hunting -->
 
