@@ -37,7 +37,7 @@ Noisier queries that need a person to read the results.
 
 One `.kql` and one `.spl` file with the same name. Start both with the header used in the existing files. A rule is `tested` once it has matched a simulated event.
 
-On every push to `main`, a GitHub Action rebuilds the overview page and the tables above. A new ATT&CK technique needs one line in `TACTICS` in `build.mjs`. To preview locally, run `node build.mjs` and open `index.html`.
+On every push to `main`, a GitHub Action checks the rules, then rebuilds the overview page, the ATT&CK coverage view, the [Navigator layer](https://shenanigo.github.io/detections/navigator.json) and the tables above. A missing file or header, headers that differ between `.kql` and `.spl`, an unknown status or a duplicate title stop the build. A new ATT&CK technique needs one line in `TACTICS` in `build.mjs`. To preview locally, run `node build.mjs` and open `index.html`.
 
 Only public sources and lab data belong here.
 

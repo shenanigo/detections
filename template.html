@@ -32,6 +32,13 @@ summary b{font-weight:600}
 .bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
 .bar button{font-size:.75rem;padding:3px 10px}
 pre{flex:1;margin:0;background:#000;border:1px solid #242424;padding:12px;overflow:auto;font-size:.75rem;line-height:1.55}
+.matrix{display:flex;gap:6px;overflow-x:auto;padding:8px 0 4px}
+.matrix>div{flex:1 1 0;min-width:140px;display:flex;flex-direction:column;gap:4px}
+.matrix b{font-size:.75rem;font-weight:600}
+.matrix button{display:flex;justify-content:space-between;font-size:.75rem;padding:4px 8px;border-left:3px solid #2dd4bf}
+#coverage>summary{padding:8px 14px}
+#coverage{border-left-color:#444;padding-bottom:0}
+#coverage>div{padding:0 14px 10px}
 footer{border-top:1px solid #242424;margin-top:24px;padding-top:12px;font-size:.75rem}
 </style>
 </head>
@@ -39,6 +46,13 @@ footer{border-top:1px solid #242424;margin-top:24px;padding-top:12px;font-size:.
 <main>
 <h1>DETECTIONS</h1>
 <p class="dim">KQL for Sentinel and Defender, SPL for Splunk. Test against your own data before relying on a rule.</p>
+<details id="coverage">
+  <summary><b>ATT&amp;CK coverage</b></summary>
+  <div>
+    <div class="matrix" id="matrix"></div>
+    <p class="dim">Rules per technique, tested or not. Click one to filter. <a href="navigator.json" download>Navigator layer</a></p>
+  </div>
+</details>
 <div class="filters">
   <input id="q" type="search" placeholder="Search title, query, technique…" aria-label="Search">
   <select id="folder" aria-label="Type"><option value="">All types</option></select>
@@ -51,6 +65,7 @@ footer{border-top:1px solid #242424;margin-top:24px;padding-top:12px;font-size:.
 </main>
 <script>
 const RULES = __RULES__;
+const COVERAGE = __COVERAGE__;
 const $ = id => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 
@@ -102,6 +117,14 @@ function apply() {
 }
 for (const id of ["q", "folder", "tactic", "status"]) $(id).oninput = apply;
 apply();
+for (const column of COVERAGE) {
+  const cells = column.techniques.map(t => {
+    const b = el("button", { type: "button" }, el("span", { textContent: t.id }), el("span", { className: "dim", textContent: t.rules }));
+    b.onclick = () => { for (const id of ["folder", "tactic", "status"]) $(id).value = ""; $("q").value = t.id; apply(); };
+    return b;
+  });
+  $("matrix").append(el("div", {}, el("b", { textContent: column.tactic }), ...cells));
+}
 if (location.hash) { const c = document.getElementById(location.hash.slice(1)); if (c) c.open = true; }
 </script>
 </body>
