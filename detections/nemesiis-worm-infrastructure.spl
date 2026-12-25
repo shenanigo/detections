@@ -1,0 +1,10 @@
+``` Title: NemesIIS: connections to reported worm and miner infrastructure ```
+``` ATT&CK: T1071.001 ```
+``` Status: untested ```
+``` Data: Sysmon Event ID 3 (network) and 22 (DNS query) ```
+``` Note: Both event types in one search. ```
+
+index=sysmon ((EventCode=22 QueryName IN ("*jiancai008.com","*zhzy999.net","*trustx.cc","*vietnam852.com","recorde.nameresolve.online","ssl.aaaaaaaa.cyou"))
+    OR (EventCode=3 DestinationIp IN ("103.169.206.73","177.104.169.18","107.149.188.45","113.20.3.196","196.251.102.210")))
+| table _time host Image QueryName DestinationIp DestinationPort
+| sort - _time

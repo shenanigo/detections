@@ -1,0 +1,17 @@
+// Title: NemesIIS: connections to reported worm and miner infrastructure
+// ATT&CK: T1071.001
+// Status: untested
+// Data: DeviceNetworkEvents (Defender for Endpoint)
+// False positives: Low. Sinkholed or reassigned addresses can hit later.
+// Blind spots: Indicators age quickly. Other actors use other infrastructure.
+// Source: Indicators from Microsoft and Datadog, December 2026. https://www.microsoft.com/en-us/security/blog/2026/12/11/critical-asp-net-iis-vulnerabilities-exploitation-mitigation-microsoft-defender-guidance/ https://securitylabs.datadoghq.com/articles/nemesiis-exploitation-and-detection/
+
+let domains = dynamic(["jiancai008.com","zhzy999.net","trustx.cc","vietnam852.com",
+  "recorde.nameresolve.online","ssl.aaaaaaaa.cyou"]);
+let ips = dynamic(["103.169.206.73","177.104.169.18","107.149.188.45",
+  "113.20.3.196","196.251.102.210"]);
+DeviceNetworkEvents
+| where RemoteUrl has_any (domains) or RemoteIP in (ips)
+| project Timestamp, DeviceName, InitiatingProcessFileName,
+          InitiatingProcessCommandLine, RemoteUrl, RemoteIP, RemotePort
+| sort by Timestamp desc

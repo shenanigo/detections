@@ -1,0 +1,21 @@
+// Title: NemesIIS: VB compiler run followed by another child of the IIS worker
+// ATT&CK: T1190
+// Status: untested
+// Data: DeviceProcessEvents (Defender for Endpoint)
+// False positives: First-request compilation of VB sites followed by a legitimate child process.
+// Blind spots: Payloads that run inside w3wp.exe and start nothing.
+// Source: Behaviour described by Microsoft. https://www.microsoft.com/en-us/security/blog/2026/12/11/critical-asp-net-iis-vulnerabilities-exploitation-mitigation-microsoft-defender-guidance/
+
+let compiles = DeviceProcessEvents
+| where InitiatingProcessFileName =~ "w3wp.exe" and FileName =~ "vbc.exe"
+| project DeviceId, DeviceName, Worker = InitiatingProcessId, CompileTime = Timestamp;
+compiles
+| join kind=inner (
+    DeviceProcessEvents
+    | where InitiatingProcessFileName =~ "w3wp.exe"
+    | where FileName !in~ ("vbc.exe","csc.exe","cvtres.exe","conhost.exe")
+    | project DeviceId, Worker = InitiatingProcessId, ChildTime = Timestamp,
+              FileName, ProcessCommandLine
+  ) on DeviceId, Worker
+| where ChildTime between (CompileTime .. (CompileTime + 10s))
+| project CompileTime, ChildTime, DeviceName, FileName, ProcessCommandLine

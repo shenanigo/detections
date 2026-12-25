@@ -1,0 +1,10 @@
+``` Title: NemesIIS: IIS worker starts a shell or discovery tool (CVE-2026-142748) ```
+``` ATT&CK: T1190, T1059.001, T1059.003 ```
+``` Status: untested ```
+``` Data: Sysmon Event ID 1 (process creation) ```
+``` Note: The app pool name is in ParentCommandLine. ```
+
+index=sysmon EventCode=1 ParentImage="*\\w3wp.exe"
+    Image IN ("*\\cmd.exe","*\\powershell.exe","*\\pwsh.exe","*\\certutil.exe","*\\mshta.exe","*\\curl.exe","*\\whoami.exe","*\\hostname.exe","*\\ipconfig.exe","*\\tasklist.exe","*\\netstat.exe","*\\net.exe","*\\net1.exe","*\\route.exe")
+| table _time host User ParentCommandLine Image CommandLine
+| sort - _time

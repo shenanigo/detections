@@ -1,0 +1,16 @@
+// Title: NemesIIS: IIS worker starts a shell or discovery tool (CVE-2026-142748)
+// ATT&CK: T1190, T1059.001, T1059.003
+// Status: untested
+// Data: DeviceProcessEvents (Defender for Endpoint)
+// False positives: Apps that call scripts or tools on purpose. Baseline by app pool and command line.
+// Blind spots: In-memory activity without a child process. Renamed tools.
+// Source: Public reporting by Microsoft and Datadog. https://www.microsoft.com/en-us/security/blog/2026/12/11/critical-asp-net-iis-vulnerabilities-exploitation-mitigation-microsoft-defender-guidance/ https://securitylabs.datadoghq.com/articles/nemesiis-exploitation-and-detection/
+
+DeviceProcessEvents
+| where InitiatingProcessFileName =~ "w3wp.exe"
+| where FileName in~ ("cmd.exe","powershell.exe","pwsh.exe","certutil.exe","mshta.exe",
+        "curl.exe","whoami.exe","hostname.exe","ipconfig.exe","tasklist.exe",
+        "netstat.exe","net.exe","net1.exe","route.exe")
+| project Timestamp, DeviceName, AccountName, AppPool = InitiatingProcessCommandLine,
+          FileName, ProcessCommandLine
+| sort by Timestamp desc

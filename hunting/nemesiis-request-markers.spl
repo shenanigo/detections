@@ -1,0 +1,11 @@
+``` Title: NemesIIS: request URIs with Unicode quotes or line separators ```
+``` ATT&CK: T1190 ```
+``` Status: untested ```
+``` Data: IIS W3C logs ```
+``` Note: The index and sourcetype depend on your setup. Matches the URL-encoded form only. ```
+
+index=iis earliest=-30d
+| eval uri=cs_uri_stem."?".coalesce(cs_uri_query,"")
+| regex uri="(?i)(%E2%80%9C|%E2%80%9D|%EF%BC%82|%E2%80%A8|%E2%80%A9)"
+| table _time host c_ip cs_method uri sc_status cs_User_Agent
+| sort - _time

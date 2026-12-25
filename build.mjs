@@ -2,7 +2,7 @@
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 
 const TACTICS = {
-  "T1059.001": "Execution", "T1204.004": "Execution", "T1190": "Initial Access",
+  "T1059.001": "Execution", "T1059.003": "Execution", "T1204.004": "Execution", "T1190": "Initial Access",
   "T1071.001": "Command and Control", "T1102": "Command and Control",
 };
 

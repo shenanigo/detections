@@ -1,0 +1,15 @@
+// Title: NemesIIS: request URIs with Unicode quotes or line separators
+// ATT&CK: T1190
+// Status: untested
+// Data: W3CIISLog (IIS logs)
+// False positives: Scanners, and legitimate URLs with typographic quotes.
+// Blind spots: POST bodies are not logged. A logger that decodes the URI will not match the encoded form. A hit shows an attempt, not execution.
+// Source: Request markers from Datadog. https://securitylabs.datadoghq.com/articles/nemesiis-exploitation-and-detection/
+
+W3CIISLog
+| where TimeGenerated > ago(30d)
+| extend Uri = strcat(csUriStem, "?", csUriQuery)
+| where Uri has_any ("%E2%80%9C","%E2%80%9D","%EF%BC%82","%E2%80%A8","%E2%80%A9")
+    or Uri matches regex "[\\x{201C}\\x{201D}\\x{FF02}\\x{2028}\\x{2029}]"
+| project TimeGenerated, Computer, cIP, csMethod, Uri, scStatus, csUserAgent
+| sort by TimeGenerated desc
