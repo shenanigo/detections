@@ -1,0 +1,11 @@
+``` Title: Browser connects to BSC testnet RPC nodes (EtherHiding) ```
+``` ATT&CK: T1102 ```
+``` Status: untested ```
+``` Data: Sysmon Event ID 22 (DNS query) ```
+``` Note: Depends on the browser using the system resolver. DNS over HTTPS hides these queries from Sysmon. ```
+
+index=sysmon EventCode=22
+    QueryName IN ("bsc-testnet-rpc.publicnode.com","bsc-testnet.bnbchain.org","bsc-testnet.drpc.org","data-seed-prebsc-1-s1.bnbchain.org")
+    Image IN ("*\\chrome.exe","*\\msedge.exe","*\\firefox.exe")
+| table _time host Image QueryName QueryResults
+| sort - _time

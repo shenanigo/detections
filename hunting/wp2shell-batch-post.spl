@@ -1,0 +1,10 @@
+``` Title: POST requests to the WordPress batch API (CVE-2026-63030) ```
+``` ATT&CK: T1190 ```
+``` Status: untested ```
+``` Data: Web or proxy logs (CIM fields url, src, dest, http_method) ```
+``` Note: Field names depend on your proxy. ```
+
+index=proxy earliest=-30d http_method=POST url="*batch/v1*"
+| stats count as Requests min(_time) as FirstSeen max(_time) as LastSeen values(status) as Statuses values(http_user_agent) as UserAgents by src dest
+| convert ctime(FirstSeen) ctime(LastSeen)
+| sort - Requests

@@ -1,0 +1,19 @@
+// Title: Browser starts an interpreter with a download or obfuscation command
+// ATT&CK: T1204.004, T1059.001
+// Status: untested
+// Data: DeviceProcessEvents (Defender for Endpoint)
+// False positives: Admin tools or apps that start PowerShell from a browser. Baseline first, allowlist by signer or path.
+// Blind spots: A lure that uses Win+R or a manually opened terminal has a different parent process.
+// Source: "Detecting ClearFake with KQL, Mapped to ATT&CK" (2026-07-10) https://shenanigo.github.io/
+
+let browsers = dynamic(["chrome.exe","msedge.exe","firefox.exe","brave.exe","opera.exe"]);
+let interps  = dynamic(["powershell.exe","pwsh.exe","mshta.exe","cmd.exe","wscript.exe","cscript.exe"]);
+DeviceProcessEvents
+| where InitiatingProcessFileName in~ (browsers)
+| where FileName in~ (interps)
+| where ProcessCommandLine has_any ("iex","invoke-expression","irm","invoke-restmethod",
+        "downloadstring","frombase64string","-enc","-encodedcommand",
+        "-w hidden","windowstyle hidden","mshta ")
+| project Timestamp, DeviceName, AccountName, InitiatingProcessFileName,
+          FileName, ProcessCommandLine
+| sort by Timestamp desc

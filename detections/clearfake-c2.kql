@@ -1,0 +1,15 @@
+// Title: ClearFake C2 domains
+// ATT&CK: T1071.001
+// Status: untested
+// Data: DeviceNetworkEvents (Defender for Endpoint)
+// False positives: Low. The /teamrepo path match can hit unrelated URLs.
+// Blind spots: Misses new domains.
+// Source: "Detecting ClearFake with KQL, Mapped to ATT&CK" (2026-07-10) https://shenanigo.github.io/
+
+let c2 = dynamic(["dntds.shop","sdntds.shop"]);
+DeviceNetworkEvents
+| where RemoteUrl has_any (c2)
+    or (RemoteUrl has "/teamrepo")
+| project Timestamp, DeviceName, InitiatingProcessFileName,
+          RemoteUrl, RemoteIP, ActionType
+| sort by Timestamp desc

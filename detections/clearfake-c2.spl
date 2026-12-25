@@ -1,0 +1,9 @@
+``` Title: ClearFake C2 domains ```
+``` ATT&CK: T1071.001 ```
+``` Status: untested ```
+``` Data: Sysmon Event ID 22 (DNS query) ```
+``` Note: Sysmon sees DNS names, not URL paths, so the /teamrepo match is left out. ```
+
+index=sysmon EventCode=22 (QueryName="*dntds.shop" OR QueryName="*sdntds.shop")
+| table _time host Image QueryName QueryResults
+| sort - _time

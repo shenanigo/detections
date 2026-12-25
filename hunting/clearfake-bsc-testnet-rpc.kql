@@ -1,0 +1,17 @@
+// Title: Browser connects to BSC testnet RPC nodes (EtherHiding)
+// ATT&CK: T1102
+// Status: untested
+// Data: DeviceNetworkEvents (Defender for Endpoint)
+// False positives: These are shared public nodes. A hit alone means little.
+// Blind spots: Other RPC providers are not listed.
+// Source: "Detecting ClearFake with KQL, Mapped to ATT&CK" (2026-07-10) https://shenanigo.github.io/
+
+let rpc = dynamic(["bsc-testnet-rpc.publicnode.com",
+  "bsc-testnet.bnbchain.org","bsc-testnet.drpc.org",
+  "data-seed-prebsc-1-s1.bnbchain.org"]);
+DeviceNetworkEvents
+| where RemoteUrl has_any (rpc)
+| where InitiatingProcessFileName in~ ("chrome.exe","msedge.exe","firefox.exe")
+| project Timestamp, DeviceName, RemoteUrl, RemoteIP,
+          InitiatingProcessFileName
+| sort by Timestamp desc

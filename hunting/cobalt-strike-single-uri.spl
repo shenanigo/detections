@@ -1,0 +1,11 @@
+``` Title: Rare destinations with only one or two URIs (first pass) ```
+``` ATT&CK: T1071.001 ```
+``` Status: untested ```
+``` Data: Proxy logs with full URLs (CIM fields url, dest, src) ```
+``` Note: Needs TLS inspection for HTTPS paths. This is the candidate list only, without a request volume filter. ```
+
+index=proxy earliest=-24h url=* NOT dest IN ("add-hosts-after-initial-analysis")
+| rex field=url "^(?:[A-Za-z]+://)?[^/]*(?<uri_path>/[^?#]*)"
+| where isnotnull(uri_path) AND uri_path!="/"
+| stats dc(uri_path) as UniqueURIs dc(src) as Prevalence by dest
+| where UniqueURIs<=2 AND Prevalence<=4

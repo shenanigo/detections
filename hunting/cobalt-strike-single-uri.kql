@@ -1,0 +1,19 @@
+// Title: Rare destinations with only one or two URIs (first pass)
+// ATT&CK: T1071.001
+// Status: untested
+// Data: CommonSecurityLog (proxy with full URLs)
+// False positives: Small single-purpose integrations and telemetry agents.
+// Blind spots: Beacons that use /, runtime URI changes, external C2.
+// Source: "The URI Chokepoint" (2026-07-20). Technique and original KQL by Mehmet Ergene: https://academy.bluraven.io/blog/detecting-cobalt-strike-https-beacons-with-simple-method https://shenanigo.github.io/
+
+let whitelisted_hosts = dynamic(["add-hosts-after-initial-analysis"]);
+let lookback = 1d;
+CommonSecurityLog
+| where TimeGenerated > ago(lookback)
+| where isnotempty(RequestURL)
+| where DestinationHostName !in (whitelisted_hosts)
+| extend RequestURI = tostring(parse_url(RequestURL).Path)
+| where isnotempty(RequestURI) and RequestURI != "/"
+| summarize UniqueURIs = dcount(RequestURI), Prevalence = dcount(SourceIP)
+    by DestinationHostName
+| where UniqueURIs <= 2 and Prevalence <= 4

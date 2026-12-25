@@ -1,0 +1,19 @@
+// Title: POST requests to the WordPress batch API (CVE-2026-63030)
+// ATT&CK: T1190
+// Status: untested
+// Data: CommonSecurityLog (proxy or WAF in front of the site)
+// False positives: Logged-in block editor traffic.
+// Blind spots: A URL-encoded route (batch%2Fv1) is not matched.
+// Source: "wp2shell: An Intelligence Assessment" (2026-07-20) https://shenanigo.github.io/
+
+let lookback = 30d;
+CommonSecurityLog
+| where TimeGenerated > ago(lookback)
+| where isnotempty(RequestURL)
+| where RequestURL has "batch/v1"
+| where RequestMethod =~ "POST"
+| summarize Requests = count(), FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated),
+            Statuses = make_set(DeviceCustomString1, 10),
+            UserAgents = make_set(RequestClientApplication, 10)
+    by SourceIP, DestinationHostName
+| sort by Requests desc
